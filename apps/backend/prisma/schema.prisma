@@ -1,0 +1,57 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/infra/database/prisma/generated"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Adicione modelos somente ao implementar as funcionalidades do sistema.
+
+model Account {
+  id           String @id @db.Uuid
+  email        String @unique(map: "Account_email_key")
+  passwordHash String
+  name String?
+  tasks RoutineTask[]
+  preference Preference?
+}
+
+model RoutineTask {
+  id String @id @default(uuid()) @db.Uuid
+  accountId String @db.Uuid
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  title String
+  startDate String
+  endDate String?
+  time String?
+  icon String
+  steps Json
+  daily Boolean @default(false)
+  occurrences RoutineOccurrence[]
+  @@index([accountId, startDate])
+}
+
+model RoutineOccurrence {
+  id String @id @default(uuid()) @db.Uuid
+  taskId String @db.Uuid
+  task RoutineTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  date String
+  title String?
+  time String?
+  icon String?
+  steps Json?
+  hasOverride Boolean @default(false)
+  completed Boolean @default(false)
+  @@unique([taskId, date])
+}
+
+model Preference {
+  accountId String @id @db.Uuid
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  color String @default("blue")
+  textSize String @default("normal")
+}

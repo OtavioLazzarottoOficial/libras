@@ -1,0 +1,38 @@
+@baseUrl = http://localhost:3000
+@email = pessoa@example.test
+@password = altere-esta-senha
+
+### Cadastro: cria uma conta no banco local
+POST {{baseUrl}}/accounts
+Content-Type: application/json
+
+{ "name": "Pessoa Exemplo", "email": "{{email}}", "password": "{{password}}" }
+
+### Autenticação
+# @name login
+POST {{baseUrl}}/accounts/session
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}" }
+
+### A rota health exige o token da sessão
+GET {{baseUrl}}/health
+Authorization: Bearer {{login.response.body.token}}
+
+### Criar tarefa (exige executar login acima)
+POST {{baseUrl}}/routine/tasks
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{ "title": "Organizar materiais", "date": "2026-11-22", "time": "08:00", "icon": "star", "steps": ["Separar os materiais"], "daily": true }
+
+### Listar tarefas da conta autenticada
+GET {{baseUrl}}/routine/tasks
+Authorization: Bearer {{login.response.body.token}}
+
+### Preferências da conta
+PUT {{baseUrl}}/routine/preferences
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{ "color": "blue", "textSize": "large" }
