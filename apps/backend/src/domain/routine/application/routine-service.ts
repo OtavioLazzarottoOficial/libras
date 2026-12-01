@@ -3,6 +3,7 @@ import {
   RoutineRepository,
   type TaskData,
   type Preferences,
+  type Scope,
 } from './routine-repository.ts';
 @Injectable()
 export class RoutineService {
@@ -17,10 +18,22 @@ export class RoutineService {
     accountId: string,
     id: string,
     date: string,
-    scope: 'one' | 'future',
+    scope: Scope,
     data: TaskData,
   ) {
     return this.repository.edit(accountId, id, date, scope, data);
+  }
+  remove(accountId: string, id: string, date: string, scope: Scope) {
+    return this.repository.remove(accountId, id, date, scope);
+  }
+  toggleStep(
+    accountId: string,
+    id: string,
+    date: string,
+    step: number,
+    completed: boolean,
+  ) {
+    return this.repository.toggleStep(accountId, id, date, step, completed);
   }
   complete(accountId: string, id: string, date: string, completed: boolean) {
     return this.repository.complete(accountId, id, date, completed);

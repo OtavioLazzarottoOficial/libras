@@ -1371,3 +1371,190 @@ button:disabled {
     padding: 1.2rem;
   }
 }
+
+/* Rotina: etapas marcáveis e progresso */
+.routine .task-steps {
+  margin: 0.75rem 0 1rem;
+}
+.step-progress {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 22rem;
+  color: #5d5771;
+  font-size: 0.85em;
+  font-weight: 700;
+}
+.step-progress progress {
+  appearance: none;
+  width: 100%;
+  height: 0.6rem;
+  border: none;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #ebe8f4;
+}
+.step-progress progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: #ebe8f4;
+}
+.step-progress progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--accent);
+}
+.step-progress progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--accent);
+}
+.routine .task-card ol.step-list {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.step-list label {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.55rem;
+  cursor: pointer;
+}
+.step-list label:hover {
+  background: var(--accent-soft);
+}
+.routine .step-list input[type="checkbox"] {
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  padding: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.step-list li.is-done span {
+  color: #8a879a;
+  text-decoration: line-through;
+}
+
+/* Rotina: exclusão */
+.routine .task-card button.delete-task-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #a1352f;
+}
+.routine .delete-dialog h2 {
+  margin: 0 0 0.5rem;
+  color: #302d48;
+}
+.routine .delete-dialog p {
+  margin-bottom: 1rem;
+  color: #5d5771;
+}
+.delete-scope {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #e5e2ee;
+  border-radius: 0.7rem;
+}
+.delete-scope legend {
+  padding: 0 0.3rem;
+  font-weight: 700;
+}
+.routine .delete-scope input[type="radio"] {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+.delete-scope label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+.routine .delete-dialog button {
+  min-height: 2.75rem;
+  padding: 0.55rem 1rem;
+  border-radius: 0.65rem;
+}
+.routine .delete-dialog button.delete-confirm-button {
+  border-color: #a1352f;
+  color: #fff;
+  background: #a1352f;
+}
+
+/* Rotina: alto contraste (preferência da conta) */
+body:has(.routine.contrast-high) {
+  background: #000;
+}
+.routine.contrast-high {
+  --accent: #ffd60a;
+  --accent-soft: #000;
+}
+.routine.contrast-high,
+.routine.contrast-high * {
+  color: #fff !important;
+  background-color: #000 !important;
+  background-image: none !important;
+  border-color: #fff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+.routine.contrast-high :is(h1, h2, h3, a, .routine-kicker, legend) {
+  color: #ffd60a !important;
+}
+.routine.contrast-high :is(button, select, input, textarea) {
+  border: 2px solid #fff !important;
+}
+.routine.contrast-high button:not(:disabled):hover,
+.routine.contrast-high .step-list label:hover {
+  color: #000 !important;
+  background-color: #ffd60a !important;
+}
+.routine.contrast-high .step-list label:hover * {
+  color: #000 !important;
+  background-color: #ffd60a !important;
+}
+.routine.contrast-high :focus-visible {
+  outline: 3px solid #ffd60a !important;
+  outline-offset: 3px;
+}
+.routine.contrast-high .task-card,
+.routine.contrast-high section,
+.routine.contrast-high .task-dialog {
+  border: 2px solid #fff !important;
+}
+.routine.contrast-high .task-card {
+  border-left: 0.45rem solid #ffd60a !important;
+}
+.routine.contrast-high .step-list li.is-done span {
+  color: #fff !important;
+}
+.routine.contrast-high :is(input[type="checkbox"], input[type="radio"]) {
+  border: none !important;
+  background-color: transparent !important;
+  accent-color: #ffd60a;
+}
+.routine.contrast-high .step-progress progress {
+  height: 0.8rem;
+  border: 2px solid #fff !important;
+}
+.routine.contrast-high .step-progress progress::-webkit-progress-bar {
+  background: #000;
+}
+.routine.contrast-high .step-progress progress::-webkit-progress-value {
+  background: #ffd60a;
+}
+.routine.contrast-high .step-progress progress::-moz-progress-bar {
+  background: #ffd60a;
+}
+.routine.contrast-high .task-dialog::backdrop {
+  background: rgb(0 0 0 / 85%);
+}

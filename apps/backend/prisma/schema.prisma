@@ -46,6 +46,8 @@ model RoutineOccurrence {
   steps Json?
   hasOverride Boolean @default(false)
   completed Boolean @default(false)
+  deleted Boolean @default(false)
+  completedSteps Json @default("[]")
   @@unique([taskId, date])
 }
 
@@ -54,4 +56,5 @@ model Preference {
   account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
   color String @default("blue")
   textSize String @default("normal")
+  contrast String @default("normal")
 }

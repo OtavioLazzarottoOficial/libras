@@ -35,3 +35,12 @@ Progresso: implementação inicial de conta por e-mail e senha no backend, migra
 
 
 Atualização: o cadastro passou a exigir nome, e a navegação distingue visitantes de pessoas conectadas. Migração não destrutiva aplicada; contas anteriores sem nome permanecem acessíveis. Cadastro, autenticação, separação da navegação e redirecionamento para a rotina foram verificados; a inclusão posterior de nome em contas antigas permanece pendente.
+
+## Melhorias de acessibilidade (OpenSpec: melhorias-acessibilidade-rotina)
+
+- Tradução para Libras com o widget VLibras em todas as páginas; o aplicativo funciona sem o serviço.
+- Exclusão de tarefas com confirmação (tarefa avulsa, somente o dia escolhido ou o dia escolhido e os próximos), com remoção dos lembretes correspondentes.
+- Conclusão individual de etapas por dia, com barra de progresso, conclusão automática ao terminar as etapas e reinício do progresso quando as etapas são editadas.
+- Opção de alto contraste salva na conta, combinável com o tamanho do texto.
+- Verificação: build, tipos, lint, testes unitários e testes de integração com PostgreSQL (16) passaram; fluxo verificado no navegador (marcação de etapas por mouse e teclado, exclusão, lembrete removido, alto contraste mantido após recarregar, avatar do VLibras aberto). Validação com pessoas autistas e surdas não faz parte deste trabalho acadêmico.
+
