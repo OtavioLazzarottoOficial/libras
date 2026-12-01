@@ -30,9 +30,20 @@ Content-Type: application/json
 GET {{baseUrl}}/routine/tasks
 Authorization: Bearer {{login.response.body.token}}
 
+### Marcar uma etapa como feita (substitua o id pelo de uma tarefa listada)
+PATCH {{baseUrl}}/routine/tasks/00000000-0000-0000-0000-000000000000/steps
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{ "date": "2026-11-22", "step": 0, "completed": true }
+
+### Excluir somente um dia de uma tarefa diária (scope=future exclui o dia e os próximos)
+DELETE {{baseUrl}}/routine/tasks/00000000-0000-0000-0000-000000000000?date=2026-11-22&scope=one
+Authorization: Bearer {{login.response.body.token}}
+
 ### Preferências da conta
 PUT {{baseUrl}}/routine/preferences
 Authorization: Bearer {{login.response.body.token}}
 Content-Type: application/json
 
-{ "color": "blue", "textSize": "large" }
+{ "color": "blue", "textSize": "large", "contrast": "high" }

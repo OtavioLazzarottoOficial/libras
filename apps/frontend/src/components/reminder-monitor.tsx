@@ -6,6 +6,7 @@ type Occurrence = {
   title: string;
   time: string | null;
   completed: boolean;
+  deleted: boolean;
 };
 type Series = {
   id: string;
@@ -67,6 +68,7 @@ export function ReminderMonitor() {
             const time = occurrence ? occurrence.time : task.time;
             if (
               occurrence?.completed ||
+              occurrence?.deleted ||
               !time ||
               new Date(date + "T" + time + ":00").getTime() - 900000 >
                 Date.now()

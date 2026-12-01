@@ -10,6 +10,7 @@ import {
   Palette,
   Plus,
   Sparkles,
+  Trash2,
   X,
 } from "lucide-react";
 import {
@@ -29,6 +30,8 @@ type Entry = {
   icon: string;
   steps: string[];
   completed: boolean;
+  deleted: boolean;
+  completedSteps: number[];
 };
 type Series = {
   id: string;
@@ -41,7 +44,7 @@ type Series = {
   daily: boolean;
   occurrences: Entry[];
 };
-type Preferences = { color: string; textSize: string };
+type Preferences = { color: string; textSize: string; contrast: string };
 type Task = {
   title: string;
   date: string;
@@ -50,7 +53,11 @@ type Task = {
   steps: string[];
   daily: boolean;
 };
-type DisplayTask = Task & { id: string; completed: boolean };
+type DisplayTask = Task & {
+  id: string;
+  completed: boolean;
+  completedSteps: number[];
+};
 const icons: Record<string, string> = {
   star: "⭐",
   home: "🏠",
@@ -78,8 +85,9 @@ function forDay(tasks: Series[], date: string): DisplayTask[] {
         (!task.endDate || task.endDate >= date) &&
         (task.daily || task.startDate === date),
     )
-    .map((task) => {
+    .flatMap((task) => {
       const occurrence = task.occurrences.find((item) => item.date === date);
+      if (occurrence?.deleted) return [];
       return {
         id: task.id,
         date,
@@ -89,6 +97,7 @@ function forDay(tasks: Series[], date: string): DisplayTask[] {
         icon: occurrence?.icon ?? task.icon,
         steps: occurrence?.steps ?? task.steps,
         completed: occurrence?.completed ?? false,
+        completedSteps: occurrence?.completedSteps ?? [],
       };
     })
     .sort((a, b) => (a.time ?? "99:99").localeCompare(b.time ?? "99:99"));
@@ -109,12 +118,18 @@ function RoutinePage() {
   const [prefs, setPrefs] = useState<Preferences>({
     color: "blue",
     textSize: "normal",
+    contrast: "normal",
   });
   const [form, setForm] = useState<Task>(() => emptyTask(localDate()));
   const [steps, setSteps] = useState("");
   const [editing, setEditing] = useState<DisplayTask | null>(null);
   const [scope, setScope] = useState<"one" | "future">("one");
   const [showForm, setShowForm] = useState(false);
+  const [deleting, setDeleting] = useState<DisplayTask | null>(null);
+  const [deleteScope, setDeleteScope] = useState<"one" | "future">("one");
+  const [removing, setRemoving] = useState(false);
+  const deleteDialogRef = useRef<HTMLDialogElement>(null);
+  const [pendingStep, setPendingStep] = useState<string | null>(null);
   const taskNameRef = useRef<HTMLInputElement>(null);
   const taskDialogRef = useRef<HTMLDialogElement>(null);
   const [formError, setFormError] = useState("");
@@ -130,6 +145,12 @@ function RoutinePage() {
       dialog.close();
     }
   }, [showForm]);
+  useEffect(() => {
+    const dialog = deleteDialogRef.current;
+    if (!dialog) return;
+    if (deleting && !dialog.open) dialog.showModal();
+    else if (!deleting && dialog.open) dialog.close();
+  }, [deleting]);
   const [loading, setLoading] = useState(true);
   const [clock, setClock] = useState(() => Date.now());
   const [notice, setNotice] = useState(
@@ -270,6 +291,56 @@ function RoutinePage() {
       );
     }
   }
+  async function toggleStep(item: DisplayTask, step: number) {
+    const key = item.id + ":" + item.date + ":" + step;
+    setPendingStep(key);
+    try {
+      await api("/routine/tasks/" + item.id + "/steps", {
+        method: "PATCH",
+        body: JSON.stringify({
+          date: item.date,
+          step,
+          completed: !item.completedSteps.includes(step),
+        }),
+      });
+      await refresh();
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Não foi possível atualizar.",
+      );
+    } finally {
+      setPendingStep(null);
+    }
+  }
+  function beginDelete(item: DisplayTask) {
+    setDeleteScope("one");
+    setDeleting(item);
+  }
+  async function confirmDelete() {
+    if (!deleting) return;
+    setRemoving(true);
+    try {
+      await api(
+        "/routine/tasks/" +
+          deleting.id +
+          "?date=" +
+          deleting.date +
+          "&scope=" +
+          (deleting.daily ? deleteScope : "one"),
+        { method: "DELETE" },
+      );
+      setDeleting(null);
+      setMessage("Tarefa excluída.");
+      await refresh();
+    } catch (error) {
+      setDeleting(null);
+      setMessage(
+        error instanceof Error ? error.message : "Não foi possível excluir.",
+      );
+    } finally {
+      setRemoving(false);
+    }
+  }
   async function changePrefs(next: Preferences) {
     try {
       await api("/routine/preferences", {
@@ -309,7 +380,13 @@ function RoutinePage() {
     );
   return (
     <main
-      className={"routine theme-" + prefs.color + " text-" + prefs.textSize}
+      className={
+        "routine theme-" +
+        prefs.color +
+        " text-" +
+        prefs.textSize +
+        (prefs.contrast === "high" ? " contrast-high" : "")
+      }
     >
       <div className="routine-welcome">
         <div>
@@ -429,14 +506,38 @@ function RoutinePage() {
                   {item.daily ? " · Todos os dias" : ""}
                 </p>
                 {item.steps.length > 0 && (
-                  <>
-                    <p>Etapas:</p>
-                    <ol>
-                      {item.steps.map((step, index) => (
-                        <li key={index}>{step}</li>
-                      ))}
+                  <div className="task-steps">
+                    <div className="step-progress">
+                      <span id={"progress-" + item.id}>
+                        {item.completedSteps.length} de {item.steps.length}{" "}
+                        etapas
+                      </span>
+                      <progress
+                        aria-labelledby={"progress-" + item.id}
+                        max={item.steps.length}
+                        value={item.completedSteps.length}
+                      />
+                    </div>
+                    <ol className="step-list">
+                      {item.steps.map((step, index) => {
+                        const done = item.completedSteps.includes(index);
+                        const key = item.id + ":" + item.date + ":" + index;
+                        return (
+                          <li key={index} className={done ? "is-done" : ""}>
+                            <label>
+                              <input
+                                type="checkbox"
+                                checked={done}
+                                disabled={pendingStep === key}
+                                onChange={() => void toggleStep(item, index)}
+                              />
+                              <span>{step}</span>
+                            </label>
+                          </li>
+                        );
+                      })}
                     </ol>
-                  </>
+                  </div>
                 )}
                 <div className="routine-controls">
                   <button type="button" onClick={() => void toggle(item)}>
@@ -446,6 +547,13 @@ function RoutinePage() {
                   </button>
                   <button type="button" onClick={() => beginEdit(item)}>
                     Editar
+                  </button>
+                  <button
+                    type="button"
+                    className="delete-task-button"
+                    onClick={() => beginDelete(item)}
+                  >
+                    <Trash2 size={16} aria-hidden="true" /> Excluir
                   </button>
                   <span
                     className={
@@ -599,6 +707,65 @@ function RoutinePage() {
           </div>
         </form>
       </dialog>
+      <dialog
+        ref={deleteDialogRef}
+        className="task-dialog delete-dialog"
+        aria-labelledby="delete-title"
+        aria-describedby="delete-description"
+        onClose={() => setDeleting(null)}
+        onCancel={(event) => {
+          if (removing) event.preventDefault();
+        }}
+      >
+        <h2 id="delete-title">Excluir tarefa?</h2>
+        <p id="delete-description">
+          {deleting
+            ? "“" +
+              deleting.title +
+              "” será removida da sua rotina. Esta ação não pode ser desfeita."
+            : ""}
+        </p>
+        {deleting?.daily && (
+          <fieldset className="delete-scope">
+            <legend>Esta tarefa se repete todos os dias. O que excluir?</legend>
+            <label>
+              <input
+                type="radio"
+                name="delete-scope"
+                checked={deleteScope === "one"}
+                onChange={() => setDeleteScope("one")}
+              />{" "}
+              Somente este dia
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="delete-scope"
+                checked={deleteScope === "future"}
+                onChange={() => setDeleteScope("future")}
+              />{" "}
+              Este dia e os próximos
+            </label>
+          </fieldset>
+        )}
+        <div className="routine-controls">
+          <button
+            type="button"
+            className="delete-confirm-button"
+            disabled={removing}
+            onClick={() => void confirmDelete()}
+          >
+            {removing ? "Excluindo…" : "Excluir"}
+          </button>
+          <button
+            type="button"
+            disabled={removing}
+            onClick={() => setDeleting(null)}
+          >
+            Cancelar
+          </button>
+        </div>
+      </dialog>
       <div className="routine-extras">
         <section className="extra-panel" aria-labelledby="alerts">
           <div className="panel-title">
@@ -676,6 +843,18 @@ function RoutinePage() {
                 <option value="normal">Normal</option>
                 <option value="large">Grande</option>
                 <option value="extra-large">Muito grande</option>
+              </select>
+            </label>
+            <label>
+              Contraste{" "}
+              <select
+                value={prefs.contrast}
+                onChange={(e) =>
+                  void changePrefs({ ...prefs, contrast: e.target.value })
+                }
+              >
+                <option value="normal">Normal</option>
+                <option value="high">Alto</option>
               </select>
             </label>
           </div>

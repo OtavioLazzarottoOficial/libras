@@ -8,7 +8,7 @@ Aplicativo web para ajudar pessoas autistas de diferentes idades a organizar ati
 
 Confirmado: conta pessoal acessível em diferentes computadores; rotina visual; tarefas divididas em etapas; lembretes com avisos no aplicativo e notificações do navegador; personalização da interface. As notificações do navegador dependem da permissão e das condições de funcionamento do navegador.
 
-Confirmado posteriormente: conclusão de tarefas, cores, tamanho de texto e ícones nas tarefas. A conclusão individual de etapas permanece em aberto. Nenhuma faixa etária é pré-definida.
+Confirmado posteriormente: conclusão de tarefas, cores, tamanho de texto e ícones nas tarefas. Depois, também foram decididos a conclusão individual de etapas, a exclusão de tarefas e o modo de alto contraste. Nenhuma faixa etária é pré-definida.
 
 ## Atores e glossário
 
@@ -23,8 +23,9 @@ Confirmado posteriormente: conclusão de tarefas, cores, tamanho de texto e íco
 - RF-001 — Criar e acessar uma conta pessoal, permitindo acesso em computadores diferentes. Confirmado. CA-001.
 - RF-002 — Apresentar uma rotina visual com tarefas e suas etapas. Confirmado. CA-002.
 - RF-003 — Apresentar lembretes na tela enquanto o aplicativo estiver aberto e oferecer notificações do navegador. Confirmado; programação e comportamento detalhado pendentes. CA-003.
-- RF-004 — Permitir personalização da interface. Confirmado; opções específicas pendentes.
-- RF-005 — Marcar tarefas como concluídas. Confirmado; a conclusão individual de etapas permanece em aberto.
+- RF-004 — Permitir personalização da interface: cores, tamanho do texto, ícones nas tarefas e contraste (normal ou alto). Confirmado.
+- RF-005 — Marcar tarefas como concluídas e marcar cada etapa como feita, separadamente por dia, com indicação de progresso. Ao marcar todas as etapas, a tarefa é concluída automaticamente; ao desmarcar uma etapa, volta a pendente. A tarefa inteira também pode ser concluída diretamente, sem alterar as etapas. Confirmado.
+- RF-006 — Excluir tarefas com confirmação; em tarefas diárias, excluir somente o dia escolhido ou o dia escolhido e os próximos. Não há como desfazer. Confirmado.
 
 ## Regras de negócio
 
@@ -48,12 +49,12 @@ Confirmado posteriormente: conclusão de tarefas, cores, tamanho de texto e íco
 
 Confirmado pela pessoa solicitante: público de diferentes idades, uso em computador, conta para acesso entre computadores, rotina visual, etapas, avisos na tela, notificações do navegador e personalização.
 
-Pendentes para detalhar a primeira entrega: repetição e reagendamento; conclusão de etapas e histórico; detalhes de cadastro e recuperação de conta; comportamento quando notificações forem recusadas ou o aplicativo estiver fechado; plataforma de hospedagem e operação. Não há hipóteses delegadas como decisões.
+Pendentes para detalhar a primeira entrega: repetição e reagendamento; histórico; detalhes de cadastro e recuperação de conta; comportamento quando notificações forem recusadas ou o aplicativo estiver fechado; plataforma de hospedagem e operação. Não há hipóteses delegadas como decisões.
 
 ## Decisões adicionais confirmadas
 
 - A pessoa poderá criar tarefas com data, horário opcional e etapas, editá-las e marcá-las como concluídas.
-- A personalização inicial incluirá cores, tamanho do texto e ícones nas tarefas.
+- A personalização inclui cores, tamanho do texto, ícones nas tarefas e contraste (normal ou alto). O alto contraste usa fundo preto, texto branco e destaques amarelos, vale para a página da rotina e prevalece sobre a cor escolhida.
 - O acesso será por e-mail e senha. A recuperação de senha e o serviço de envio de e-mails permanecem em aberto.
 
 
@@ -75,3 +76,9 @@ A primeira versão permite editar conteúdo e horário de uma ocorrência ou das
 - Visitantes visualizam a página de apresentação e as opções de entrar ou criar conta, sem o menu de navegação da área conectada. Pessoas conectadas veem o menu da aplicação; ao acessar a raiz, são encaminhadas para a rotina, sem exibir a apresentação.
 - CA-004 (RF-001): ao cadastrar nome, e-mail e senha válidos, a conta é criada com o nome informado; nome ausente ou composto apenas por espaços é rejeitado, sem criar conta.
 - CA-005: ao entrar e acessar a página inicial, a pessoa é encaminhada para sua rotina; ao sair, volta à tela de acesso e vê as opções para visitantes.
+
+## Melhorias de acessibilidade (disciplina de Libras)
+
+- Público ampliado: além de pessoas autistas, o aplicativo considera pessoas surdas e outras pessoas que se beneficiam de apoio visual. Lembretes e avisos são visuais e não dependem de som.
+- Tradução para Libras: o widget oficial VLibras é carregado em todas as páginas, inclusive para visitantes. Depende de internet e do serviço `vlibras.gov.br`; sem ele, o aplicativo continua funcionando sem o botão. Limitação conhecida: com o formulário de tarefa aberto, o widget fica encoberto.
+- A validação com pessoas autistas e surdas não será realizada neste trabalho acadêmico; a avaliação se apoia em diretrizes (WCAG 2.1, orientações do W3C para acessibilidade cognitiva e o método TEACCH).

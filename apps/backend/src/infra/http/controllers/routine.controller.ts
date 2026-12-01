@@ -2,12 +2,14 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   NotFoundException,
   Param,
   Patch,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { z } from 'zod';
 import { CurrentUser } from '../../auth/current-user-decorator.ts';
@@ -29,9 +31,16 @@ const editSchema = z.object({
   task: taskSchema,
 });
 const completeSchema = z.object({ date, completed: z.boolean() });
+const removeSchema = z.object({ date, scope: z.enum(['one', 'future']) });
+const stepSchema = z.object({
+  date,
+  step: z.number().int().min(0).max(29),
+  completed: z.boolean(),
+});
 const preferencesSchema = z.object({
   color: z.enum(['blue', 'green', 'violet']),
   textSize: z.enum(['normal', 'large', 'extra-large']),
+  contrast: z.enum(['normal', 'high']).default('normal'),
 });
 @Controller('routine')
 export class RoutineController {
@@ -76,6 +85,34 @@ export class RoutineController {
   ) {
     if (!(await this.routine.complete(user.sub, id, body.date, body.completed)))
       throw new NotFoundException('Tarefa não encontrada.');
+    return { ok: true };
+  }
+  @Delete('tasks/:id') async remove(
+    @CurrentUser() user: UserPayload,
+    @Param('id') id: string,
+    @Query(new ZodValidationPipe(removeSchema))
+    query: z.infer<typeof removeSchema>,
+  ) {
+    if (!(await this.routine.remove(user.sub, id, query.date, query.scope)))
+      throw new NotFoundException('Tarefa não encontrada.');
+    return { ok: true };
+  }
+  @Patch('tasks/:id/steps') async toggleStep(
+    @CurrentUser() user: UserPayload,
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(stepSchema)) body: z.infer<typeof stepSchema>,
+  ) {
+    const result = await this.routine.toggleStep(
+      user.sub,
+      id,
+      body.date,
+      body.step,
+      body.completed,
+    );
+    if (result === 'not-found')
+      throw new NotFoundException('Tarefa não encontrada.');
+    if (result === 'invalid-step')
+      throw new BadRequestException('Etapa inexistente nesta tarefa.');
     return { ok: true };
   }
   @Get('preferences') preferences(@CurrentUser() user: UserPayload) {
